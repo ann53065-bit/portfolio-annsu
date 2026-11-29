@@ -180,6 +180,8 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:700
 footer{text-align:center;padding:26px 16px 40px;font-size:14px;color:var(--soft)}
 .lb{position:fixed;inset:0;background:rgba(15,10,30,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;flex-direction:column;gap:10px}
 .lb.on{display:flex}.lb img{max-height:82vh;max-width:min(1100px,100%);width:auto;object-fit:contain;border:3px solid #000;border-radius:8px;background:#fff}
+.vzoom{position:absolute;left:16px;top:16px;z-index:2;background:var(--sun);color:#17131f;border:2px solid #17131f;border-radius:20px;font:700 12px "Noto Sans TC",sans-serif;padding:3px 10px;cursor:pointer;min-height:28px}.vzoom:hover,.vzoom:focus-visible{background:#fff;outline:2px solid var(--red)}
+.lb video{max-height:82vh;max-width:min(1100px,100%);width:auto;border:3px solid #000;border-radius:8px;background:#000}
 .lb p{color:#fff;margin:0;font-weight:700;text-align:center}
 .lb button{position:absolute;top:16px;right:16px;width:48px;height:48px;border:2.5px solid #000;border-radius:50%;background:var(--sun);font-size:20px;font-weight:900;cursor:pointer}
 @media(max-width:960px){.jobnav{grid-template-columns:repeat(3,minmax(0,1fr))}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.skillgrid{grid-template-columns:minmax(0,1fr)}}
@@ -401,7 +403,7 @@ footer{text-align:center;padding:26px 16px 40px;font-size:14px;color:var(--soft)
 </div></section>
 <footer>Ann 蘇筑安 ・ 自我介紹 &amp; 作品集</footer>
 
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="圖片放大"><button id="lbx" aria-label="關閉">✕</button><img id="lbimg" alt=""><p id="lbcap"></p></div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="圖片放大"><button id="lbx" aria-label="關閉">✕</button><img id="lbimg" alt=""><video id="lbvid" controls playsinline hidden></video><p id="lbcap"></p></div>
 
 <script>
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
@@ -413,7 +415,7 @@ const TAPE=['rgba(255,182,227,.8)','rgba(181,169,255,.8)','rgba(147,224,230,.85)
 let k=0;const sty=()=>{const i=k++;return `--r:${R[i%R.length]}deg;--tape:${TAPE[i%4]}`};
 const src=f=>f.includes('/')?f:(/\.(png|gif|jpg)$/.test(f)?'img/'+f:'img/'+f+'.jpg');
 const snap=(f,c)=>`<figure class="snap shot" tabindex="0" role="button" data-src="${src(f)}" data-cap="${c}" style="${sty()}"><img src="${src(f)}" alt="${c}"><figcaption>${c}</figcaption></figure>`;
-const vid=(v,c)=>`<figure class="snap" style="${sty()};cursor:default"><span class="play">▶ 影片</span><video controls playsinline preload="none" poster="img/${v==="starlux"?"starlux-poster":v}.jpg" aria-label="${c}"><source src="img/${v}.mp4" type="video/mp4"></video><figcaption>${c}</figcaption></figure>`;
+const vid=(v,c)=>`<figure class="snap" style="${sty()};cursor:default"><span class="play">▶ 影片</span><button class="vzoom" type="button" data-v="img/${v}.mp4" data-cap="${c}" aria-label="放大觀看：${c}">⤢ 放大</button><video controls playsinline preload="none" poster="img/${v==="starlux"?"starlux-poster":v}.jpg" aria-label="${c}"><source src="img/${v}.mp4" type="video/mp4"></video><figcaption>${c}</figcaption></figure>`;
 const pv=(f,c,u,lg)=>lg?`<figure class="snap shot long" data-ar="0.62" data-tall="1" tabindex="0" role="button" data-src="${src(f)}" data-cap="${c}" style="${sty()}"><span class="play">點擊看完整長頁</span><div class="longwin"><img src="${src(f)}" alt="${c}"></div><figcaption>${c}</figcaption></figure>`:`<a class="snap" href="${u}" target="_blank" rel="noopener" style="${sty()}"><img src="${src(f)}" alt="${c} 預覽"><span class="cap">${c}</span></a>`;
 const item=x=>x[0]==='s'?`<div class="stack">${x.slice(1).map(item).join('')}</div>`:x[0]==='v'?vid(x[1],x[2]):x[0]==='l'?pv(x[1],x[2],x[3],x[4]):snap(x[1],x[2]);
 const H=()=>innerWidth<600?120:innerWidth<1000?150:160,PAD=22,G=24;
@@ -507,10 +509,13 @@ const fitResume=()=>{const s=$('.resume>.snap'),r=$('.rinfo'),im=s&&s.querySelec
 k=0;$('#certbook').innerHTML=snap('cert-ai-zh','中文結業證書')+snap('cert-ai-en','英文結業證書');
 
 const lb=$('#lb'),li=$('#lbimg');let last=null;
-const open=s=>{last=s;lb.classList.toggle('tall',s.dataset.tall==='1');lb.scrollTop=0;li.src=s.dataset.src;li.alt=s.dataset.cap||'';$('#lbcap').textContent=s.dataset.cap||'';lb.classList.add('on');$('#lbx').focus()};
+const lv=$('#lbvid');
+const openV=b=>{last=b;const cv=b.parentElement.querySelector('video');const t=cv?cv.currentTime:0;if(cv)cv.pause();lb.classList.remove('tall');li.hidden=true;li.removeAttribute('src');lv.hidden=false;lv.src=b.dataset.v;lv.currentTime=t;$('#lbcap').textContent=b.dataset.cap||'';lb.classList.add('on');lv.play().catch(()=>{});$('#lbx').focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('.vzoom');if(b){e.preventDefault();openV(b)}});
+const open=s=>{last=s;lv.pause();lv.hidden=true;lv.removeAttribute('src');li.hidden=false;lb.classList.toggle('tall',s.dataset.tall==='1');lb.scrollTop=0;li.src=s.dataset.src;li.alt=s.dataset.cap||'';$('#lbcap').textContent=s.dataset.cap||'';lb.classList.add('on');$('#lbx').focus()};
 document.addEventListener('click',e=>{const s=e.target.closest('.shot');if(s)open(s)});
 document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.shot');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(s)}if(e.key==='Escape'&&lb.classList.contains('on'))close()});
-const close=()=>{lb.classList.remove('on');if(last)last.focus()};
+const close=()=>{lb.classList.remove('on');lv.pause();lv.removeAttribute('src');lv.load();if(last)last.focus()};
 $('#lbx').onclick=close;lb.addEventListener('click',e=>{if(e.target===lb)close()});
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
