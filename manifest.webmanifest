@@ -1,0 +1,16 @@
+{
+  "name": "Hi~我是Ann｜蘇筑安 作品集",
+  "short_name": "Ann",
+  "description": "蘇筑安 Ann Su：品牌與整合行銷作品集",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaff",
+  "theme_color": "#ffb6e3",
+  "lang": "zh-Hant",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
